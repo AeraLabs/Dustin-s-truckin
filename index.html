@@ -1,178 +1,487 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <script>try{const t=localStorage.getItem("dustins-theme")||"system";document.documentElement.dataset.theme=t==="system"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):t}catch{document.documentElement.dataset.theme="dark"}</script>
-  <meta name="theme-color" content="#0b0e11">
-  <meta name="description" content="Tap roads for nearby weather and alerts; review saved trips offline in Dustin’s Trucking.">
-  <title>Dustin's Trucking</title>
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://api.open-meteo.com">
-  <link rel="preconnect" href="https://geocoding-api.open-meteo.com">
-  <link rel="preconnect" href="https://router.project-osrm.org">
-  <link rel="preconnect" href="https://api.weather.gov">
-  <style>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script>
+      try {
+        const t = localStorage.getItem("dustins-theme") || "dark";
+        document.documentElement.dataset.theme =
+          t === "system" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : t;
+      } catch {
+        document.documentElement.dataset.theme = "dark";
+      }
+    </script>
+    <meta name="theme-color" content="#0b0e11" />
+    <meta
+      name="description"
+      content="Tap roads for nearby weather and alerts; review saved trips offline in Dustin’s Trucking."
+    />
+    <title>Dustin's Trucking</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://api.open-meteo.com" />
+    <link rel="preconnect" href="https://geocoding-api.open-meteo.com" />
+    <link rel="preconnect" href="https://router.project-osrm.org" />
+    <link rel="preconnect" href="https://api.weather.gov" />
 
-:root{color-scheme:dark;--bg:#0b0e11;--panel:#12171c;--panel2:#171e24;--line:#263039;--muted:#89949d;--text:#eef2f3;--accent:#b8d7d2;--accent2:#8fb9b1;--amber:#e7b66b;--red:#e17e72;--mono:ui-monospace,monospace;--sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 78% -12%,#1a282b 0,transparent 36%),var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}.app-shell{max-width:1120px;margin:auto;padding:0 34px}.topbar{height:78px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #20272d}.brand{display:flex;align-items:center;gap:11px;color:var(--text);text-decoration:none}.brand-mark{width:38px;height:38px;border:1px solid #526c69;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#243b3b,#11191c);box-shadow:inset 0 1px #ffffff18}.brand-mark svg{width:25px;fill:var(--accent)}.brand strong,.brand small{display:block;letter-spacing:.13em}.brand strong{font-size:12px}.brand small{font:9px var(--mono);color:var(--muted);margin-top:3px}.topbar-right{display:flex;align-items:center;gap:9px;color:#a9b5b9;font:10px var(--mono);letter-spacing:.08em}.live-dot,.tiny-live i,.route-status i{width:7px;height:7px;border-radius:50%;background:#8bc4a4;box-shadow:0 0 10px #8bc4a466}.icon-button{width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:#151b20;color:#c8d0d2;font-size:22px;line-height:1;margin-left:9px}.welcome-row{display:flex;justify-content:space-between;align-items:flex-end;padding:39px 0 26px}.eyebrow{font:10px var(--mono);letter-spacing:.14em;color:#8fa39f;margin:0 0 10px}.welcome-row h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.055em;margin:0;font-weight:700}.welcome-row h1 em{font-style:normal;color:var(--accent)}.date-chip{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:30px;padding:10px 14px;color:#9eaaa9;font:9px var(--mono);letter-spacing:.1em;margin-bottom:5px}.date-icon{font-size:16px;color:var(--accent)}.panel{background:linear-gradient(145deg,#151b20,#11161b);border:1px solid #283139;border-radius:15px;box-shadow:0 12px 35px #0002}.route-card{padding:23px 25px 18px}.section-heading{display:flex;justify-content:space-between;align-items:center;gap:16px}.section-heading h2{font-size:20px;letter-spacing:-.04em;margin:0}.route-status{font:9px var(--mono);letter-spacing:.08em;color:#9aa8a6;display:flex;align-items:center;gap:8px}.route-status i{width:6px;height:6px}.route-form{display:grid;grid-template-columns:1fr 210px;gap:16px;margin-top:20px}.route-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative}.route-input{min-width:0;height:66px;background:#0e1317;border:1px solid #29343b;border-radius:10px;display:flex;align-items:center;padding:0 12px;gap:12px}.field-marker{width:9px;height:9px;border:2px solid var(--accent);border-radius:50%;flex:none}.destination-marker{border-radius:2px;border-color:var(--amber);transform:rotate(45deg)}.field-copy{min-width:0;flex:1}.field-copy small{display:block;font:9px var(--mono);letter-spacing:.1em;color:#84928f;margin-bottom:5px}.field-copy input{width:100%;border:0;outline:0;background:transparent;color:#eef2f3;font-size:13px;min-width:0}.field-copy input::placeholder{color:#647078}.locate-button{background:transparent;border:0;color:var(--accent);font-size:22px;padding:5px}.primary-button{height:66px;border:1px solid #a6c7c0;border-radius:10px;background:linear-gradient(135deg,#c1dcd5,#91b5ad);color:#101719;display:flex;justify-content:space-between;align-items:center;padding:0 17px;font:10px var(--mono);letter-spacing:.07em;font-weight:500;box-shadow:0 5px 18px #a4c9c01a}.primary-button:hover{filter:brightness(1.07)}.button-arrow{font-size:18px}.form-note{font-size:11px;color:#74817f;margin:12px 0 0 1px}.overview-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:15px;margin-top:15px}.weather-now,.risk-card{padding:20px 22px}.card-topline{display:flex;align-items:center;justify-content:space-between}.card-topline .eyebrow{margin:0}.tiny-live{font:8px var(--mono);color:#879894;letter-spacing:.08em;display:flex;align-items:center;gap:6px}.tiny-live i{width:5px;height:5px}.current-weather{display:flex;justify-content:space-between;align-items:center;padding:13px 0 3px}.temperature{font-size:54px;line-height:1;font-weight:600;letter-spacing:-.07em}.temperature sup{font-size:23px;vertical-align:top;margin-left:2px}.condition{font-size:12px;color:#a9b6b5;margin-top:5px}.weather-symbol{font-size:48px;color:var(--accent);padding-right:15px;text-shadow:0 0 24px #b8d7d244}.weather-location{font:10px var(--mono);color:#788783;letter-spacing:.04em}.weather-metrics{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);margin-top:17px;padding-top:13px}.weather-metrics>div{display:grid;grid-template-columns:18px 1fr;column-gap:5px;align-items:center}.metric-icon{grid-row:span 2;color:var(--accent);font-size:15px}.metric-label{font:8px var(--mono);letter-spacing:.08em;color:#77847f}.weather-metrics strong{font-size:12px;font-weight:600;margin-top:3px}.risk-card{display:flex;flex-direction:column;justify-content:space-between;min-height:220px;background:radial-gradient(ellipse at 90% 80%,#263b382b,transparent 50%),linear-gradient(145deg,#171f23,#12171b)}.risk-indicator{font:8px var(--mono);letter-spacing:.1em;border:1px solid #38433f;border-radius:30px;padding:6px 9px;color:#a8b8b0}.risk-main{display:flex;align-items:flex-start;gap:15px;margin:25px 0}.risk-icon{width:43px;height:43px;border-radius:12px;background:#243431;border:1px solid #3a5550;display:grid;place-items:center;color:var(--accent);font-size:22px;flex:none}.risk-main h3{font-size:17px;letter-spacing:-.03em;margin:1px 0 6px}.risk-main p{font-size:11px;line-height:1.6;color:#98a4a3;margin:0;max-width:310px}.risk-footer{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:12px;color:#6f7c7a;font:8px var(--mono);letter-spacing:.07em}.risk-pulse{width:6px;height:6px;border-radius:50%;background:#809c94}.empty-state{margin-top:15px;padding:25px 28px 27px;position:relative;overflow:hidden;background:linear-gradient(110deg,#141a1e,#101519)}.empty-road{display:flex;align-items:center;gap:12px;color:#65736f;font:9px var(--mono);margin-bottom:22px}.road-line{height:1px;flex:1;background:repeating-linear-gradient(90deg,#53645f 0 9px,transparent 9px 17px);opacity:.65}.empty-state h2{font-size:23px;letter-spacing:-.045em;line-height:1.16;margin:0 0 9px}.empty-state>p:last-child{font-size:11px;line-height:1.7;color:#899692;max-width:390px;margin:0}.empty-state .eyebrow{margin-bottom:8px}.route-results{margin-top:32px}.results-heading{margin-bottom:16px}.results-heading h2,.ahead-heading h2{font-size:22px}.muted{font-size:11px;color:#7e8b89;margin:6px 0 0}.text-button{background:transparent;border:0;color:#91aaa4;font:9px var(--mono);letter-spacing:.1em}.route-stats{display:grid;grid-template-columns:1fr 1fr 1fr auto;align-items:center;padding:15px 18px;margin-bottom:14px;gap:12px}.route-stats>div{border-right:1px solid var(--line)}.route-stats small{display:block;font:8px var(--mono);letter-spacing:.1em;color:#84928d;margin-bottom:6px}.route-stats strong{font-size:17px;font-weight:600}.maps-button{border:1px solid #566e69;background:#1b2b29;color:#c0d9d2;border-radius:8px;padding:11px 13px;font:9px var(--mono);letter-spacing:.07em;white-space:nowrap}.maps-button span{margin-left:8px}.map-wrap{overflow:hidden;margin-bottom:24px}.map-wrap #route-map{height:285px;background:#182025}.leaflet-container{background:#172025!important;font-family:var(--mono)}.leaflet-control-attribution{background:#101619d9!important;color:#8a9693!important;font-size:8px!important}.leaflet-control-attribution a{color:#b5c9c2!important}.leaflet-control-zoom a{background:#12191d!important;color:#c5d4d0!important;border-color:#35413f!important}.map-legend{height:35px;display:flex;align-items:center;gap:20px;padding:0 14px;color:#82918c;font:8px var(--mono);letter-spacing:.08em}.map-legend span{display:flex;align-items:center;gap:7px}.map-legend i{width:13px;height:3px;background:#b5d5cb;border-radius:3px}.map-legend .legend-point{width:7px;height:7px;border-radius:50%;background:#e7b66b}.ahead-heading{margin:26px 0 13px}.ahead-heading .eyebrow{margin-bottom:7px}.checkpoint-list{display:grid;gap:9px}.checkpoint{display:grid;grid-template-columns:95px 1fr auto;gap:15px;align-items:center;padding:15px 18px;background:#141a1f;border:1px solid #273139;border-radius:11px}.checkpoint-distance{font:10px var(--mono);color:#a9c8c0}.checkpoint-distance small{display:block;color:#6e7c78;font-size:8px;margin-top:4px}.checkpoint-place strong{font-size:12px}.checkpoint-place small{display:block;font-size:10px;color:#81908c;margin-top:4px}.checkpoint-weather{text-align:right}.checkpoint-weather strong{font-size:16px}.checkpoint-weather small{display:block;font:8px var(--mono);color:#8a9691;margin-top:4px}.risk-tag{display:inline-block;border-radius:4px;padding:4px 6px;font:8px var(--mono);letter-spacing:.06em;color:#9fc4b8;background:#20332f;margin-top:5px}.risk-tag.caution{color:#e8bd7c;background:#392d1d}.risk-tag.danger{color:#e69a8d;background:#3c2523}.safety-note{font-size:10px;line-height:1.7;color:#77847f;margin:15px 2px 0}.safety-note strong{color:#b6c4be}footer{display:flex;justify-content:space-between;border-top:1px solid #20272d;margin-top:36px;padding:18px 0 25px;color:#687571;font:8px var(--mono);letter-spacing:.1em}footer b{color:#9bbab0}.toast{position:fixed;left:50%;bottom:25px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#d0e3dc;color:#15201e;padding:12px 17px;border-radius:8px;font-size:11px;box-shadow:0 8px 30px #0007;transition:.25s;z-index:1000}.toast.show{opacity:1;transform:translate(-50%,0)}.settings-dialog{width:min(440px,calc(100% - 30px));background:#141b20;color:var(--text);border:1px solid #35413f;border-radius:15px;padding:23px;box-shadow:0 20px 80px #000b}.settings-dialog::backdrop{background:#050809c9;backdrop-filter:blur(5px)}.dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.dialog-head h2{margin:0;font-size:22px}.setting-row{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:15px 0;border-top:1px solid var(--line)}.setting-row strong,.setting-row small{display:block}.setting-row strong{font-size:12px}.setting-row small{font-size:10px;color:#84918d;margin-top:5px}.setting-row select{background:#0d1317;color:#dce5e1;border:1px solid #36433f;border-radius:7px;padding:8px}.settings-dialog .primary-button{width:100%;margin-top:15px;height:52px}
-[hidden]{display:none!important}
-@media(max-width:720px){.app-shell{padding:0 17px}.topbar{height:65px}.brand-mark{width:34px;height:34px}.topbar-right{font-size:8px}.welcome-row{padding:31px 0 20px}.welcome-row h1{font-size:39px}.date-chip{font-size:8px;padding:8px 10px}.route-card{padding:19px 15px 15px}.route-status{font-size:7px}.section-heading h2{font-size:18px}.route-form{grid-template-columns:1fr;gap:10px;margin-top:16px}.route-fields{grid-template-columns:1fr;gap:8px}.route-input{height:58px}.route-connector{position:absolute;left:16px;top:51px;height:15px;width:1px;background:#657c75;z-index:2}.primary-button{height:54px}.form-note{font-size:10px}.overview-grid{grid-template-columns:1fr;gap:10px;margin-top:10px}.weather-now,.risk-card{padding:18px}.risk-card{min-height:185px}.risk-main{margin:18px 0}.temperature{font-size:51px}.empty-state{padding:22px 20px}.empty-state h2{font-size:22px}.route-results{margin-top:26px}.route-stats{grid-template-columns:1fr 1fr;gap:14px;padding:15px}.route-stats>div:nth-child(2){border:0}.route-stats>div:nth-child(3){border:0}.maps-button{grid-column:1/-1;width:100%;height:42px}.map-wrap #route-map{height:245px}.checkpoint{grid-template-columns:68px 1fr auto;gap:9px;padding:13px 11px}.checkpoint-place strong{font-size:11px}.checkpoint-weather strong{font-size:14px}.checkpoint-distance{font-size:9px}.checkpoint-weather small{font-size:7px}.results-heading h2,.ahead-heading h2{font-size:20px}footer{font-size:7px;gap:12px}footer span:last-child{text-align:right}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-
-/* Mobile-first long-haul tools */
-.saved-routes{margin-top:18px;border-top:1px solid var(--line);padding-top:13px}.saved-heading{display:flex;justify-content:space-between;align-items:center}.saved-route-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.saved-trip{display:flex;align-items:center;gap:10px;text-align:left;background:#0e1418;border:1px solid #29343b;border-radius:9px;padding:11px;color:var(--text);min-width:0}.saved-trip>span:first-child{color:var(--accent);font-size:17px}.saved-trip>span:nth-child(2){min-width:0;flex:1}.saved-trip strong,.saved-trip small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.saved-trip strong{font-size:10px}.saved-trip small{font:8px var(--mono);color:var(--muted);margin-top:4px}.saved-trip b{font:8px var(--mono);color:var(--accent)}
-.route-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 13px}.tool-button,.secondary-button{background:#17211f;border:1px solid #3b514c;color:#b8d7d2;border-radius:8px;padding:11px 13px;font:9px var(--mono);letter-spacing:.05em;min-height:44px}.alerts-panel,.roads-panel,.truck-panel,.elevation-panel{padding:18px 19px;margin:14px 0}.alerts-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.alerts-heading h3{margin:0;font-size:17px;letter-spacing:-.03em}.alerts-count{font:9px var(--mono);color:#a9c9bf;border:1px solid #3a514a;border-radius:20px;padding:7px 10px;white-space:nowrap}.alerts-list{display:grid;gap:7px;margin-top:13px}.alert-item,.road-link{display:flex;align-items:center;gap:11px;padding:11px 12px;background:#0e1418;border:1px solid #29343b;border-radius:8px;text-decoration:none;color:var(--text);min-width:0}.alert-item>span:nth-child(2),.road-link>span{flex:1;min-width:0}.alert-item strong,.alert-item small,.road-link strong,.road-link small{display:block}.alert-item strong,.road-link strong{font-size:11px}.alert-item small,.road-link small{font-size:9px;color:#899692;line-height:1.45;margin-top:4px}.alert-item b,.road-link b{color:var(--accent);font-size:14px}.alert-severity{font:8px var(--mono);color:#e8bd7c;background:#392d1d;padding:5px 6px;border-radius:4px}.alert-danger{border-color:#74433e;background:#211615}.alert-danger .alert-severity{background:#492522;color:#f1a49a}.source-note,.dialog-help{font-size:10px;line-height:1.6;color:#788782;margin:12px 0 0}.road-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.truck-panel{background:linear-gradient(145deg,#17201f,#12171b)}.elevation-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.elevation-item:last-child{border:0}.elevation-item strong,.elevation-item small{display:block}.elevation-item strong{font-size:11px}.elevation-item small,.elevation-item b{font:9px var(--mono);color:#9cbab0;margin-top:4px}.elevation-empty{font-size:10px;color:#8a9691;padding:12px 0}.dialog-actions{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin-top:14px}.settings-dialog .dialog-actions .primary-button{margin:0;height:52px}.truck-field{display:block;font-size:10px;color:#9eaaa5;margin:14px 0}.truck-field input{display:block;width:100%;margin-top:7px;background:#0d1317;border:1px solid #36433f;color:#eef2f3;border-radius:8px;padding:12px;min-height:44px}.settings-dialog form>.primary-button{width:100%;height:52px;margin-top:15px}.tool-button:focus-visible,.saved-trip:focus-visible{outline:2px solid #b8d7d2;outline-offset:3px}
-@media(max-width:720px){.app-shell{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));padding-bottom:calc(12px + env(safe-area-inset-bottom))}.topbar{height:60px}.icon-button{width:42px;height:42px;min-width:42px}.welcome-row{padding:25px 0 18px}.welcome-row h1{font-size:36px}.route-card{padding:17px 13px 14px}.route-input{height:58px}.primary-button{min-height:54px}.locate-button{min-width:40px;min-height:42px}.weather-now,.risk-card{padding:16px}.route-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tool-button{min-height:46px;padding:10px 8px;font-size:8px}.route-stats{position:relative}.map-wrap #route-map{height:230px}.checkpoint{grid-template-columns:60px minmax(0,1fr) auto;gap:8px;padding:12px 9px}.checkpoint-place small{font-size:9px;line-height:1.5}.checkpoint-weather small{font-size:7px}.alerts-panel,.roads-panel,.truck-panel,.elevation-panel{padding:15px 12px}.alerts-heading h3{font-size:15px}.alert-item{gap:7px;padding:10px 8px}.alert-item strong{font-size:10px}.alert-item small{font-size:8px}.alert-severity{font-size:7px;padding:4px}.road-links,.saved-route-list{grid-template-columns:1fr}.saved-trip{min-height:48px}.settings-dialog{padding:18px}.setting-row{align-items:flex-start}.setting-row select{min-width:95px}.dialog-actions{grid-template-columns:1fr}.dialog-actions button{width:100%}footer{padding-bottom:calc(20px + env(safe-area-inset-bottom))}}
-@media(max-width:370px){.welcome-row h1{font-size:32px}.date-chip{font-size:7px;padding:7px}.route-status{font-size:6px}.checkpoint{grid-template-columns:53px minmax(0,1fr) auto}.checkpoint-weather strong{font-size:13px}}
-
-#route-map>svg{display:block;width:100%;height:100%;min-height:220px}.field-copy input::-webkit-calendar-picker-indicator{filter:invert(.8)}
-
-/* Route-first map and state-by-state travel intelligence */
-.map-wrap{margin:16px 0 24px;position:relative}.map-wrap #route-map{height:min(48vh,470px);min-height:300px}.map-wrap .map-legend{height:40px}.map-legend .legend-route{background:#8fc8b4}.map-legend .legend-caution{background:#e7b66b}.map-legend .legend-danger{background:#e17e72}.route-options{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}.route-choice{display:flex;flex-direction:column;gap:5px;text-align:left;background:#0e1418;border:1px solid #29343b;color:var(--text);border-radius:8px;padding:10px 12px;min-width:145px}.route-choice.active{border-color:#9bc6ba;background:#1b2a27}.route-choice strong{font:9px var(--mono);letter-spacing:.07em}.route-choice small,.route-choice-note{font:8px var(--mono);color:#94a39d}.state-conditions{padding:18px 19px;margin:14px 0}.state-condition-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:13px}.state-condition{display:flex;align-items:center;gap:10px;text-align:left;min-width:0;background:#0e1418;border:1px solid #29343b;border-radius:9px;padding:11px;color:var(--text)}.state-condition:hover,.state-condition:focus-visible{border-color:#8fb9b1}.state-index{font:9px var(--mono);color:#7f9890}.state-main{flex:1;min-width:0}.state-main strong,.state-main small,.state-weather strong,.state-weather small{display:block}.state-main strong{font-size:11px}.state-main small{font-size:8px;color:#82918b;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.state-weather{text-align:right;white-space:nowrap}.state-weather strong{font-size:14px}.state-weather small{font:8px var(--mono);color:#87958f;margin-top:3px}.state-condition .risk-tag{font-size:7px;white-space:nowrap}
-@media(max-width:720px){.map-wrap{margin:10px 0 20px}.map-wrap #route-map{height:34vh;min-height:230px}.map-wrap .map-legend{gap:11px;padding:0 10px;font-size:7px}.route-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.route-choice{min-width:0;padding:9px}.state-condition-list{grid-template-columns:1fr}.state-condition{min-height:58px}.state-condition .risk-tag{font-size:6px}}
-
-/* Clickable route inspection */
-.leaflet-interactive{cursor:pointer}.road-inspector{padding:18px 19px;margin:14px 0;border:1px solid #526e65;background:linear-gradient(145deg,#172321,#11171b)}.road-inspector h4{font:9px var(--mono);letter-spacing:.12em;color:#9cbab0;margin:18px 0 8px}.road-inspector .muted{font-size:10px;line-height:1.55;color:#899692}.inspector-weather{display:flex;flex-direction:column;gap:7px;padding:13px;background:#0d1417;border:1px solid #2e403b;border-radius:9px;margin-top:14px}.inspector-weather strong{font-size:16px}.inspector-weather small,.road-event small{font:9px var(--mono);color:#96a39e;line-height:1.5}.road-event{display:flex;flex-direction:column;gap:5px;background:#0d1417;border:1px solid #34413e;border-radius:8px;padding:11px;margin:7px 0}.road-event strong{font-size:11px}.road-event-danger{border-color:#96554d;background:#211615}.inspector-official{display:block;margin-top:12px;padding:12px;border:1px solid #526e65;border-radius:8px;color:#b8d7d2;text-decoration:none;font:9px var(--mono);text-align:center}.road-inspector>.primary-button{width:100%;margin-top:12px;min-height:48px}.road-inspector .alerts-heading{align-items:flex-start}.road-inspector .alerts-heading .text-button{white-space:nowrap}
-@media(max-width:720px){.road-inspector{padding:15px 12px}.road-inspector .alerts-heading{gap:8px}.road-inspector .alerts-heading h3{font-size:14px}.road-inspector .alerts-heading .text-button{font-size:7px;padding:9px 7px}}
-
-/* Full-screen tiled road map with state weather and alert overlays */
-.map-wrap{position:relative;overflow:hidden;border-radius:16px;margin:14px 0 24px;background:#101619}.map-wrap #route-map{height:68vh;min-height:540px;max-height:900px}.map-live-label{position:absolute;z-index:500;top:14px;left:14px;padding:10px 13px;border:1px solid #50645d;border-radius:8px;background:#101719ef;color:#d5e4df;font:9px var(--mono);letter-spacing:.12em;pointer-events:none;box-shadow:0 5px 20px #0006}.map-live-label span{color:#8ca49b}.map-map-count{position:absolute;z-index:500;right:12px;top:14px;padding:8px 10px;border-radius:7px;background:#101719dc;color:#9fb4ab;font:8px var(--mono);letter-spacing:.08em;pointer-events:none}.map-hint{position:absolute;z-index:450;left:50%;top:50%;transform:translate(-50%,-50%);padding:11px 14px;border:1px solid #42544e;border-radius:8px;background:#101719e8;color:#c3d7cf;font:9px var(--mono);letter-spacing:.08em;text-align:center;pointer-events:none;display:none}.map-hint.visible{display:block}.map-wrap .map-legend{background:#101619;overflow-x:auto;white-space:nowrap}.leaflet-container{touch-action:pan-x pan-y}
-@media(max-width:720px){.map-wrap{width:calc(100% + 28px);margin:8px -14px 18px;border-radius:0;border-left:0;border-right:0}.map-wrap #route-map{height:calc(100svh - 145px);min-height:520px;max-height:none}.map-live-label{top:12px;left:12px}.map-map-count{top:12px;right:10px;font-size:7px}.map-wrap .map-legend{height:38px;padding:0 12px;gap:14px}.map-wrap .map-legend span{font-size:7px}}
-
-/* Map-first exploration: live weather estimate on visible roads */
-.map-locate{position:absolute;z-index:520;right:12px;top:58px;border:1px solid #536c62;border-radius:8px;background:#101719ed;color:#d3e4dd;padding:10px 12px;font:8px var(--mono);letter-spacing:.08em;min-height:38px;box-shadow:0 4px 18px #0006}.map-live-label{max-width:calc(100% - 155px)}.map-wrap .map-legend .legend-route{background:#8fc8b4}.road-inspector{position:relative;z-index:1;margin:14px 0 20px}.map-wrap #route-map{height:calc(100svh - 175px);min-height:560px;max-height:none}
-@media(max-width:720px){.map-locate{top:57px;right:10px;padding:9px 10px}.map-live-label{max-width:calc(100% - 145px);font-size:8px}.map-wrap #route-map{height:calc(100svh - 160px);min-height:540px}.road-inspector{margin:12px 0 18px}}
-
-/* State-first road explorer */
-.state-map-wrap{overflow:hidden}.state-map-toolbar{display:flex;align-items:end;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid var(--line);background:#10161a}.state-picker{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}.state-picker span{font:9px var(--mono);letter-spacing:.13em;color:var(--muted)}.state-picker select{width:100%;max-width:280px;background:#182126;color:var(--text);border:1px solid #35434a;border-radius:8px;padding:10px 12px}.state-map-wrap #route-map{height:min(56vw,520px);min-height:320px;background:radial-gradient(ellipse at center,#1b292b,#0c1216 78%)}.state-map-wrap .leaflet-container{background:transparent}.state-map-wrap .leaflet-control-zoom a{background:#182126;color:var(--text);border-color:#35434a}.state-map-wrap .leaflet-tooltip{background:#111a1e;color:var(--text);border:1px solid #526b69;box-shadow:none}.state-map-wrap .map-hint{pointer-events:none}.state-overview{padding:20px 22px;margin-top:14px}.state-live-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.state-live-stats>div{padding:13px;background:#0e1418;border:1px solid var(--line);border-radius:10px}.state-live-stats small{display:block;color:var(--muted);font:9px var(--mono);letter-spacing:.1em}.state-live-stats strong{display:block;font:600 20px var(--mono);margin-top:7px}.state-data-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.state-data-grid>div{min-width:0}.state-data-grid h4{font:10px var(--mono);letter-spacing:.12em;color:#9eaaa9;margin:8px 0 10px}.state-data-grid .road-event{margin-bottom:8px}.state-data-grid .muted{font-size:12px;line-height:1.6}.state-overview[hidden]{display:none!important}
-@media(max-width:640px){.state-map-wrap #route-map{height:390px;min-height:330px}.state-map-toolbar{align-items:center}.state-live-stats{gap:7px}.state-live-stats>div{padding:10px 8px}.state-live-stats strong{font-size:17px}.state-live-stats small{font-size:8px}.state-data-grid{grid-template-columns:1fr}.state-overview{padding:16px}}
-.state-overview-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.state-overview-actions .text-button{white-space:nowrap}
-
-/* Keep the national-map prompt out of the center of the road network. */
-.map-hint{top:auto;bottom:58px;left:14px;transform:none;max-width:min(520px,calc(100% - 28px));text-align:left}
-@media(max-width:720px){.map-hint{bottom:48px;left:10px;max-width:calc(100% - 20px);font-size:8px}}
-.truck-map-tiles{filter:grayscale(1) invert(1) hue-rotate(180deg) brightness(.88) contrast(1.08)}
-
-/* Map-first information overlays */
-.map-wrap{position:relative}.map-overlay-stack{position:absolute;z-index:650;right:12px;bottom:54px;width:min(390px,calc(100% - 24px));display:grid;gap:8px;pointer-events:none}.map-overlay-stack>.map-overlay-panel{pointer-events:auto;background:rgba(12,18,21,.96);backdrop-filter:blur(14px);border:1px solid #465a55;box-shadow:0 12px 36px #0009;margin:0;padding:12px 14px;max-height:min(34vh,270px);overflow:auto}.map-overlay-stack .alerts-heading{align-items:flex-start}.map-overlay-stack .alerts-heading h3{font-size:14px}.map-overlay-stack .alerts-heading .muted{font-size:10px;margin:4px 0 0}.map-overlay-stack .state-live-stats{gap:6px;margin:9px 0}.map-overlay-stack .state-live-stats>div{padding:8px 9px}.map-overlay-stack .state-live-stats strong{font-size:14px;margin-top:4px}.map-overlay-stack .state-live-stats small{font-size:7px}.map-overlay-stack .state-data-grid{grid-template-columns:1fr 1fr;gap:8px}.map-overlay-stack .state-data-grid h4{font-size:8px;margin:4px 0 6px}.map-overlay-stack .road-event{padding:7px 8px;margin-bottom:5px}.map-overlay-stack .road-event strong{font-size:9px}.map-overlay-stack .road-event small{font-size:8px}.map-overlay-stack .source-note{font-size:8px;margin-top:7px}.map-overlay-stack .road-inspector{max-height:min(42vh,340px)}.map-overlay-stack .inspector-weather{padding:8px}.map-overlay-stack .inspector-weather strong{font-size:12px}.map-overlay-stack .inspector-weather small{font-size:9px}.map-overlay-stack .text-button{font-size:8px}.map-overlay-stack [hidden]{display:none!important}
-.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#10191d;color:#e5eeea}.leaflet-popup-content{margin:11px 13px;font:11px Manrope,sans-serif;line-height:1.5}.leaflet-popup-content strong{color:#fff}.leaflet-popup-content small{display:block;color:#a8b9b2;margin-top:3px}.leaflet-tooltip{background:#10191d;color:#e5eeea;border:1px solid #4b6259;box-shadow:0 3px 12px #0008;font:9px Manrope,sans-serif}
-@media(max-width:720px){.map-overlay-stack{right:8px;bottom:46px;width:min(360px,calc(100% - 16px))}.map-overlay-stack>.map-overlay-panel{padding:10px 11px;max-height:27vh}.map-overlay-stack .state-data-grid{grid-template-columns:1fr 1fr}.map-overlay-stack .state-live-stats strong{font-size:12px}.map-overlay-stack .road-inspector{max-height:34vh}}
-</style>
-<link rel="stylesheet" href="./vendor/leaflet/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<link rel="stylesheet" href="./map-first.css?v=2">
-<link rel="stylesheet" href="./road-ease.css?v=1">
-<link rel="stylesheet" href="./road-focus.css?v=2">
-<link rel="stylesheet" href="./theme.css?v=1">
-<link rel="stylesheet" href="./road-decision.css?v=2">
-<link rel="stylesheet" href="./traffic-sources.css?v=1">
-</head>
-<body>
-  <div class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="Dustin's Trucking home">
-        <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 20.5h16.2V8H3v12.5Zm16.2-8.8h5.1l4 4.4v4.4h-9.1v-8.8Z"/><circle cx="9" cy="22.8" r="3"/><circle cx="24" cy="22.8" r="3"/></svg></span>
-        <span><strong>DUSTIN'S</strong><small>TRUCKING</small></span>
-      </a>
-      <div class="topbar-right"><span class="live-dot"></span><span id="connection-label">WEATHER READY</span><button class="icon-button" id="settings-button" aria-label="Settings">⋯</button></div>
-    </header>
-
-    <main>
-      <div class="map-wrap panel">
-        <div class="map-live-label">UNITED STATES ROAD NETWORK <span>· COLOR-CODED CONDITIONS</span></div>
-        <div class="state-map-toolbar">
-          <label class="state-picker"><span>JUMP TO STATE CONDITIONS</span><select id="state-select" aria-label="Jump to a state and load its conditions"><option value="">Loading states…</option></select></label>
-          <button type="button" class="map-locate" id="state-back">U.S. VIEW</button>
+    <link
+      rel="stylesheet"
+      href="./vendor/leaflet/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="./styles.css?v=14" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Dustin's Trucking home">
+          <img src="./icon.svg" width="44" height="44" alt="" />
+          <span><strong>DUSTIN’S</strong><small>TRUCKING</small></span>
+        </a>
+        <nav id="main-nav" aria-label="Main navigation">
+          <button id="explore">Map</button>
+          <button id="saved">Saved trips</button>
+          <button id="reports">511 reports</button>
+          <button id="tools">Map tools</button>
+        </nav>
+        <div class="topbar-right">
+          <span id="connection-label" hidden></span
+          ><button class="icon-button" id="settings-button" aria-label="Settings">⋯</button
+          ><button class="primary-button" id="plan">Plan trip</button>
         </div>
-        <div id="route-map" role="application" aria-label="Interactive full United States road map. Pan and zoom to explore roads; select a state to load its weather and active alerts."><div id="map-hint" class="map-hint visible">LOADING U.S. ROAD MAP…</div></div>
-        <div class="map-overlay-stack">      <section class="state-overview panel map-overlay-panel" id="state-overview" hidden>
-        <div class="alerts-heading"><div><span class="eyebrow">SELECTED STATE · LIVE DATA</span><h3 id="state-overview-title">State conditions</h3><p class="muted" id="state-overview-subtitle">Select a state to load its latest available data.</p></div><div class="state-overview-actions"><button type="button" class="text-button" id="manage-state-keys">MANAGE 511 KEYS</button><a class="text-button" id="state-dot-link" href="#" target="_blank" rel="noopener">OPEN OFFICIAL 511 ↗</a></div></div>
-        <div class="state-live-stats"><div><small>MAP STATUS</small><strong id="state-road-count">—</strong></div><div><small>ACTIVE NWS ALERTS</small><strong id="state-alert-count">—</strong></div><div><small>511 EVENTS</small><strong id="state-event-count">—</strong></div></div>
-        <div class="state-data-grid"><div><h4>ACTIVE WEATHER ALERTS</h4><div id="state-alerts"><p class="muted">Waiting for state selection.</p></div></div><div><h4>LIVE 511 TRAFFIC EVENTS</h4><div id="state-incidents"><p class="muted">Waiting for state selection.</p></div></div></div>
-        <p class="source-note" id="state-data-note">Mapped public drivable roads are shown from OpenStreetMap. Weather colors are forecast-based estimates, not live traffic speeds or verified pavement conditions. Live 511 traffic events require a supported state feed and developer key; statewide NWS alerts are shown separately.</p>
-      </section>
-      <section class="road-inspector panel map-overlay-panel" id="road-inspector" hidden><div class="alerts-heading"><div><span class="eyebrow">ROAD DETAIL</span><h3 id="road-inspector-title">Select a road on the state map</h3><p class="muted" id="road-inspector-meta">Tap a highlighted road to inspect conditions.</p></div><button type="button" class="text-button" id="set-idaho-key">MANAGE 511 KEYS</button></div><div id="road-inspector-results"><p class="muted">Weather, official alerts and available road-event data will appear here.</p></div><p id="reroute-road-note" class="source-note">Route planning is optional.</p><button type="button" class="primary-button" id="reroute-road" hidden>USE ALTERNATE ROUTE ↗</button></section></div>
-        <div class="map-map-count" id="map-road-count">LOADING U.S. ROAD NETWORK…</div>
-        <div class="map-legend"><span><i class="legend-route"></i> LOWER WEATHER RISK</span><span><i class="legend-caution"></i> WEATHER CAUTION</span><span><i class="legend-danger"></i> HIGH WEATHER RISK</span><span><i class="legend-point"></i> 511 EVENT</span></div>
-      </div>
+      </header>
 
-
-      <section class="welcome-row">
-        <div><p class="eyebrow">YOUR ROAD. YOUR WEATHER.</p><h1>Stay ahead<br>of the <em>weather.</em></h1></div>
-        <div class="date-chip"><span class="date-icon">◷</span><span id="today-label">YOUR DRIVE</span></div>
-      </section>
-
-      <section class="route-card panel">
-        <div class="section-heading"><div><span class="eyebrow">ROUTE PLANNER</span><h2>Where to next?</h2></div><span class="route-status"><i></i> READY WHEN YOU ARE</span></div>
-        <form id="route-form" class="route-form">
-          <div class="route-fields">
-            <label class="route-input"><span class="field-marker origin-marker"></span><span class="field-copy"><small>STARTING POINT</small><input id="origin-input" list="origin-suggestions" autocomplete="off" placeholder="City, state or ZIP code" required><datalist id="origin-suggestions"></datalist></span><button type="button" class="locate-button" id="use-location" aria-label="Use current location">◎</button></label>
-            <div class="route-connector"></div>
-            <label class="route-input"><span class="field-marker destination-marker"></span><span class="field-copy"><small>DESTINATION</small><input id="destination-input" list="destination-suggestions" autocomplete="off" placeholder="City, state or ZIP code" required><datalist id="destination-suggestions"></datalist></span></label>
+      <main>
+        <div class="map-wrap panel">
+          <div class="map-live-label">UNITED STATES ROAD NETWORK <span>· COLOR-CODED CONDITIONS</span></div>
+          <div class="state-map-toolbar">
+            <label class="state-picker"
+              ><span>State conditions</span
+              ><select id="state-select" aria-label="Jump to a state and load its conditions">
+                <option value="">Loading states…</option>
+              </select></label
+            >
+            <button type="button" class="map-locate" id="state-back">U.S. VIEW</button>
           </div>
-          <button class="primary-button" type="submit"><span>CHECK ROUTE WEATHER</span><span class="button-arrow">↗</span></button>
-        </form>
-        <div id="route-options" class="route-options" role="group" aria-label="Alternative driving routes"></div>
-        <p class="form-note" id="route-message">Pan and zoom the map to explore road weather. A route is optional.</p>
-        <div class="saved-routes" id="saved-routes" hidden><div class="saved-heading"><span class="eyebrow">SAVED TRIPS</span><button type="button" class="text-button" id="clear-saved">CLEAR ALL</button></div><div id="saved-route-list" class="saved-route-list"></div></div>
-      </section>
-
-      <section class="overview-grid" aria-label="Current weather">
-        <article class="weather-now panel">
-          <div class="card-topline"><span class="eyebrow">LOCAL CONDITIONS</span><span class="tiny-live"><i></i> LIVE FORECAST</span></div>
-          <div class="current-weather"><div><div class="temperature" id="current-temp">--<sup>°</sup></div><div class="condition" id="current-condition">Waiting for location</div></div><div class="weather-symbol" id="weather-symbol">◌</div></div>
-          <div class="weather-location" id="weather-location">Set your starting point</div>
-          <div class="weather-metrics">
-            <div><span class="metric-icon">↗</span><span class="metric-label">WIND</span><strong id="current-wind">-- mph</strong></div>
-            <div><span class="metric-icon">◉</span><span class="metric-label">GUSTS</span><strong id="current-gust">-- mph</strong></div>
-            <div><span class="metric-icon">⌁</span><span class="metric-label">VISIBILITY</span><strong id="current-visibility">-- mi</strong></div>
+          <div
+            id="route-map"
+            role="application"
+            aria-label="Interactive full United States road map. Pan and zoom to explore roads; select a state to load its weather and active alerts."
+          >
+            <div id="map-hint" class="map-hint visible">LOADING U.S. ROAD MAP…</div>
           </div>
-        </article>
-        <article class="risk-card panel" id="risk-card">
-          <div class="card-topline"><span class="eyebrow">DRIVING CONDITIONS</span><span class="risk-indicator" id="risk-indicator">STANDBY</span></div>
-          <div class="risk-main"><span class="risk-icon" id="risk-icon">◈</span><div><h3 id="risk-title">Your road outlook</h3><p id="risk-description">Weather risks will appear here when a route is checked.</p></div></div>
-          <div class="risk-footer"><span>WIND · PRECIPITATION · TEMPERATURE</span><span class="risk-pulse"></span></div>
-        </article>
-      </section>
-
-      <section class="route-results" id="route-results" hidden>
-        <div class="section-heading results-heading"><div><span class="eyebrow">YOUR ROUTE</span><h2 id="route-title">Route overview</h2><p id="route-subtitle" class="muted">Weather checkpoints along your drive</p></div><button class="text-button" id="clear-route">CLEAR ×</button></div>
-        <div class="route-stats panel">
-          <div><small>DISTANCE</small><strong id="route-distance">--</strong></div><div><small>DRIVE TIME</small><strong id="route-duration">--</strong></div><div><small>CHECKPOINTS</small><strong id="checkpoint-count">--</strong></div>
-          <button id="open-maps" class="maps-button">OPEN MAPS <span>↗</span></button>
+          <div class="map-overlay-stack">
+            <section class="state-overview panel map-overlay-panel" id="state-overview" hidden>
+              <div class="alerts-heading">
+                <div>
+                  <span class="eyebrow">STATE OUTLOOK</span>
+                  <h3 id="state-overview-title">State conditions</h3>
+                  <p class="muted" id="state-overview-subtitle">
+                    Select a state to load its latest available data.
+                  </p>
+                </div>
+                <div class="state-overview-actions">
+                  <button type="button" class="text-button" id="manage-state-keys">MANAGE 511 KEYS</button
+                  ><a class="text-button" id="state-dot-link" href="#" target="_blank" rel="noopener"
+                    >OPEN OFFICIAL 511 ↗</a
+                  >
+                </div>
+              </div>
+              <div class="state-live-stats">
+                <div><small>MAP STATUS</small><strong id="state-road-count">—</strong></div>
+                <div><small>ACTIVE NWS ALERTS</small><strong id="state-alert-count">—</strong></div>
+                <div><small>REPORTS</small><strong id="state-event-count">—</strong></div>
+              </div>
+              <div class="state-data-grid">
+                <div>
+                  <h4>ACTIVE WEATHER ALERTS</h4>
+                  <div id="state-alerts"><p class="muted">Waiting for state selection.</p></div>
+                </div>
+                <div>
+                  <h4>ROAD REPORTS</h4>
+                  <div id="state-incidents"><p class="muted">Waiting for state selection.</p></div>
+                </div>
+              </div>
+              <p class="source-note" id="state-data-note">
+                Mapped public drivable roads are shown from OpenStreetMap. Weather colors are forecast-based
+                estimates, not live traffic speeds or verified pavement conditions. Live 511 traffic events require
+                a supported state feed and developer key; statewide NWS alerts are shown separately.
+              </p>
+            </section>
+            <section class="road-inspector panel map-overlay-panel" id="road-inspector" hidden>
+              <div class="alerts-heading">
+                <div>
+                  <span class="eyebrow">ROAD DETAIL</span>
+                  <h3 id="road-inspector-title">Select a road on the state map</h3>
+                  <p class="muted" id="road-inspector-meta">Tap a highlighted road to inspect conditions.</p>
+                </div>
+                <button type="button" class="text-button" id="set-idaho-key">MANAGE 511 KEYS</button>
+              </div>
+              <div id="road-inspector-results">
+                <p class="muted">Weather, official alerts and available road-event data will appear here.</p>
+              </div>
+              <p id="reroute-road-note" class="source-note">Route planning is optional.</p>
+              <button type="button" class="primary-button" id="reroute-road" hidden>USE ALTERNATE ROUTE ↗</button>
+            </section>
+          </div>
+          <div class="map-map-count" id="map-road-count">LOADING U.S. ROAD NETWORK…</div>
+          <div class="map-legend">
+            <span><i class="legend-route"></i> LOWER WEATHER RISK</span
+            ><span><i class="legend-caution"></i> WEATHER CAUTION</span
+            ><span><i class="legend-danger"></i> HIGH WEATHER RISK</span
+            ><span><i class="legend-point"></i> 511 EVENT</span>
+          </div>
         </div>
-        <div class="route-tools"><button class="tool-button" id="save-route">＋ SAVE TRIP</button><button class="tool-button" id="refresh-route">↻ REFRESH</button><button class="tool-button" id="wake-lock">◉ KEEP SCREEN ON</button><button class="tool-button" id="share-route">↗ SHARE</button></div>
 
-        <section class="state-conditions panel" id="state-conditions"><div class="alerts-heading"><div><span class="eyebrow">STATE-BY-STATE OUTLOOK</span><h3>Conditions along your route</h3></div><span class="eyebrow">SELECT A STATE TO ZOOM</span></div><div id="state-condition-list" class="state-condition-list"><p class="muted">State weather summaries appear after a route is checked.</p></div></section>
-        <section class="alerts-panel panel" id="alerts-panel"><div class="alerts-heading"><div><span class="eyebrow">OFFICIAL WEATHER ALERTS</span><h3 id="alerts-title">Checking National Weather Service…</h3></div><span class="alerts-count" id="alerts-count">—</span></div><div id="alerts-list" class="alerts-list"><p class="muted">Checking active alerts along your route.</p></div><p class="source-note">National Weather Service alerts · U.S. locations only</p></section>
-        <section class="elevation-panel panel"><div class="alerts-heading"><div><span class="eyebrow">ELEVATION AHEAD</span><h3>High terrain checkpoints</h3></div><span class="eyebrow">TERRAIN ONLY</span></div><div id="elevation-summary"><p class="muted">Elevation samples will appear with your route.</p></div><p class="source-note">Elevation data does not confirm named pass conditions, chain laws or road restrictions.</p></section>
-        
-        <div class="section-heading ahead-heading"><div><span class="eyebrow">WEATHER AHEAD</span><h2>Know what's coming.</h2></div><span class="eyebrow" id="route-weather-time">ROUTE FORECAST</span></div>
-        <div id="checkpoint-list" class="checkpoint-list"></div>
-        <section class="roads-panel panel"><div class="alerts-heading"><div><span class="eyebrow">OFFICIAL ROAD CONDITIONS</span><h3>Check the state DOT.</h3></div><span class="eyebrow">511 / DOT</span></div><div id="road-links" class="road-links"><p class="muted">State road-condition links appear with your route.</p></div><p class="source-note">Links open official state transportation resources where available. Conditions are not verified inside this app.</p></section>
-        <section class="truck-panel panel"><div class="alerts-heading"><div><span class="eyebrow">YOUR TRUCK</span><h3 id="truck-summary">Truck profile not set</h3></div><button class="text-button" id="edit-truck">EDIT PROFILE</button></div><p class="source-note">Saved profile is for planning context only. This route is not validated for truck dimensions or restrictions.</p></section>
-        <p class="safety-note"><strong>Drive smart.</strong> Forecasts are estimates, not verified road restrictions. Always follow posted signs and official state DOT / 511 advisories. Google Maps may not account for truck height, weight, length, or hazmat restrictions.</p>
-      </section>
+        <section class="welcome-row">
+          <div>
+            <p class="eyebrow">YOUR ROAD. YOUR WEATHER.</p>
+            <h1>Stay ahead<br />of the <em>weather.</em></h1>
+          </div>
+          <div class="date-chip"><span class="date-icon">◷</span><span id="today-label">YOUR DRIVE</span></div>
+        </section>
 
-      <section class="empty-state panel" id="empty-state">
-        <div class="empty-road"><span>01</span><div class="road-line"></div><span>02</span></div>
-        <p class="eyebrow">BUILT FOR THE LONG HAUL</p><h2>The road doesn't<br>surprise you twice.</h2><p>Get a look at the weather ahead before it gets to you. Plan the route, check the conditions, and keep moving with confidence.</p>
-      </section>
-    </main>
-    <footer><span>DUSTIN'S TRUCKING</span><span>BUILT FOR THE LONG HAUL <b>·</b> <span id="footer-year"></span></span></footer>
-  </div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <dialog id="settings-dialog" class="settings-dialog"><form method="dialog"><div class="dialog-head"><div><span class="eyebrow">PREFERENCES</span><h2>Road settings</h2></div><button class="icon-button" aria-label="Close">×</button></div><label class="setting-row"><span><strong>Wind warning threshold</strong><small>Flag sustained winds at or above this speed.</small></span><select id="wind-threshold"><option value="20">20 mph</option><option value="25" selected>25 mph</option><option value="30">30 mph</option><option value="35">35 mph</option></select></label><label class="setting-row"><span><strong>Temperature units</strong><small>Choose how temperatures are displayed.</small></span><select id="temp-unit"><option value="fahrenheit" selected>°F</option><option value="celsius">°C</option></select></label><label class="setting-row"><span><strong>Planning speed</strong><small>Average moving speed for checkpoint timing.</small></span><select id="planning-speed"><option value="50">50 mph</option><option value="55" selected>55 mph</option><option value="60">60 mph</option><option value="65">65 mph</option></select></label><div class="dialog-actions"><button class="secondary-button" id="edit-truck-settings" type="button">TRUCK PROFILE</button><button class="primary-button" id="save-settings" value="save">SAVE SETTINGS <span>↗</span></button></div></form></dialog>
-  <dialog id="truck-dialog" class="settings-dialog"><form method="dialog"><div class="dialog-head"><div><span class="eyebrow">TRUCK PROFILE</span><h2>Set up your rig.</h2></div><button class="icon-button" aria-label="Close">×</button></div><p class="dialog-help">These details are saved on this device for reference. They are not sent to routing services and do not make the route truck-safe.</p><label class="truck-field">Truck / trailer length (ft)<input id="truck-length" type="number" min="0" max="120" step="1" placeholder="e.g. 70"></label><label class="truck-field">Overall height (ft)<input id="truck-height" type="number" min="0" max="25" step=".1" placeholder="e.g. 13.5"></label><label class="truck-field">Gross vehicle weight (lb)<input id="truck-weight" type="number" min="0" max="150000" step="500" placeholder="e.g. 80000"></label><button class="primary-button" id="save-truck" value="save">SAVE TRUCK PROFILE <span>↗</span></button></form></dialog>
-  <script src="./vendor/leaflet/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script src="./app.js?v=29"></script>
-  <script src="./map-first.js?v=7"></script>
-  <script src="./road-ease.js?v=2"></script>
-  <script src="./road-focus.js?v=7"></script>
-  <script src="./theme.js?v=1"></script>
-  <script src="./road-decision.js?v=6"></script>
-  <script src="./traffic-sources.js?v=1"></script>
-  <script src="./experiments/copilot/loader.js?v=1"></script>
-</body>
+        <section class="route-card panel">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">ROUTE PLANNER</span>
+              <h2>Where to next?</h2>
+            </div>
+            <span class="route-status"><i></i> READY WHEN YOU ARE</span>
+          </div>
+          <form id="route-form" class="route-form">
+            <div class="route-fields">
+              <label class="route-input"
+                ><span class="field-marker origin-marker"></span
+                ><span class="field-copy"
+                  ><small>STARTING POINT</small
+                  ><input
+                    id="origin-input"
+                    list="origin-suggestions"
+                    autocomplete="off"
+                    placeholder="City, state or ZIP code"
+                    required /><datalist id="origin-suggestions"></datalist></span
+                ><button type="button" class="locate-button" id="use-location" aria-label="Use current location">
+                  ◎
+                </button></label
+              >
+              <button type="button" id="swap" aria-label="Swap start and destination">⇅</button>
+              <label class="route-input"
+                ><span class="field-marker destination-marker"></span
+                ><span class="field-copy"
+                  ><small>DESTINATION</small
+                  ><input
+                    id="destination-input"
+                    list="destination-suggestions"
+                    autocomplete="off"
+                    placeholder="City, state or ZIP code"
+                    required /><datalist id="destination-suggestions"></datalist></span
+              ></label>
+            </div>
+            <label class="leave"
+              ><span>Departure <small>Device time · blank for now</small></span
+              ><input type="datetime-local" id="leave-at"
+            /></label>
+            <button class="primary-button" type="submit">
+              <span>Check route weather</span><span class="button-arrow">↗</span>
+            </button>
+          </form>
+          <div id="route-options" class="route-options" role="group" aria-label="Alternative driving routes"></div>
+          <p class="form-note" id="route-message">
+            Car routes only. Confirm truck restrictions and clearances with the DOT.
+          </p>
+          <div class="saved-routes" id="saved-routes" hidden>
+            <div class="saved-heading">
+              <span class="eyebrow">SAVED TRIPS</span
+              ><button type="button" class="text-button" id="clear-saved">CLEAR ALL</button>
+            </div>
+            <div id="saved-route-list" class="saved-route-list"></div>
+          </div>
+        </section>
+
+        <section class="overview-grid" aria-label="Current weather">
+          <article class="weather-now panel">
+            <div class="card-topline">
+              <span class="eyebrow">LOCAL CONDITIONS</span><span class="tiny-live"><i></i> FORECAST</span>
+            </div>
+            <div class="current-weather">
+              <div>
+                <div class="temperature" id="current-temp">--<sup>°</sup></div>
+                <div class="condition" id="current-condition">Waiting for location</div>
+              </div>
+              <div class="weather-symbol" id="weather-symbol">◌</div>
+            </div>
+            <div class="weather-location" id="weather-location">Set your starting point</div>
+            <div class="weather-metrics">
+              <div>
+                <span class="metric-icon">↗</span><span class="metric-label">WIND</span
+                ><strong id="current-wind">-- mph</strong>
+              </div>
+              <div>
+                <span class="metric-icon">◉</span><span class="metric-label">GUSTS</span
+                ><strong id="current-gust">-- mph</strong>
+              </div>
+              <div>
+                <span class="metric-icon">⌁</span><span class="metric-label">VISIBILITY</span
+                ><strong id="current-visibility">-- mi</strong>
+              </div>
+            </div>
+          </article>
+          <article class="risk-card panel" id="risk-card">
+            <div class="card-topline">
+              <span class="eyebrow">DRIVING CONDITIONS</span
+              ><span class="risk-indicator" id="risk-indicator">STANDBY</span>
+            </div>
+            <div class="risk-main">
+              <span class="risk-icon" id="risk-icon">◈</span>
+              <div>
+                <h3 id="risk-title">Your road outlook</h3>
+                <p id="risk-description">Weather risks will appear here when a route is checked.</p>
+              </div>
+            </div>
+            <div class="risk-footer">
+              <span>WIND · PRECIPITATION · TEMPERATURE</span><span class="risk-pulse"></span>
+            </div>
+          </article>
+        </section>
+
+        <section class="route-results" id="route-results" hidden>
+          <div class="section-heading results-heading">
+            <div>
+              <span class="eyebrow">YOUR ROUTE</span>
+              <h2 id="route-title">Route overview</h2>
+              <p id="route-subtitle" class="muted">Weather checkpoints along your drive</p>
+            </div>
+            <button class="text-button" id="clear-route">CLEAR ×</button>
+          </div>
+          <div class="route-stats panel">
+            <div><small>DISTANCE</small><strong id="route-distance">--</strong></div>
+            <div><small>DRIVE TIME</small><strong id="route-duration">--</strong></div>
+            <div><small>CHECKPOINTS</small><strong id="checkpoint-count">--</strong></div>
+            <button id="open-maps" class="maps-button">OPEN MAPS <span>↗</span></button>
+          </div>
+          <div class="route-tools">
+            <button class="tool-button" id="save-route">＋ SAVE TRIP</button
+            ><button class="tool-button" id="refresh-route">↻ REFRESH</button
+            ><button class="tool-button" id="wake-lock">◉ KEEP SCREEN ON</button
+            ><button class="tool-button" id="share-route">↗ SHARE</button>
+          </div>
+
+          <details class="fuel-box panel">
+            <summary>Estimate fuel cost</summary>
+            <div class="fuel-inputs">
+              <label>Truck MPG<input id="mpg" type="number" min=".1" step=".1" placeholder="e.g. 6.5" /></label>
+              <label
+                >Diesel $/gal<input id="diesel" type="number" min=".01" step=".01" placeholder="e.g. 3.85"
+              /></label>
+            </div>
+            <p id="fuel-estimate"></p>
+          </details>
+          <section class="panel">
+            <span class="eyebrow">Along this route</span>
+            <h3>Work zones</h3>
+            <div id="work-zones"></div>
+          </section>
+          <section class="state-conditions panel" id="state-conditions">
+            <div class="alerts-heading">
+              <div>
+                <span class="eyebrow">STATE-BY-STATE OUTLOOK</span>
+                <h3>Conditions along your route</h3>
+              </div>
+              <span class="eyebrow">SELECT A STATE TO ZOOM</span>
+            </div>
+            <div id="state-condition-list" class="state-condition-list">
+              <p class="muted">State weather summaries appear after a route is checked.</p>
+            </div>
+          </section>
+          <section class="alerts-panel panel" id="alerts-panel">
+            <div class="alerts-heading">
+              <div>
+                <span class="eyebrow">OFFICIAL WEATHER ALERTS</span>
+                <h3 id="alerts-title">Checking National Weather Service…</h3>
+              </div>
+              <span class="alerts-count" id="alerts-count">—</span>
+            </div>
+            <div id="alerts-list" class="alerts-list">
+              <p class="muted">Checking active alerts along your route.</p>
+            </div>
+            <p class="source-note">National Weather Service alerts · U.S. locations only</p>
+          </section>
+          <section class="elevation-panel panel">
+            <div class="alerts-heading">
+              <div>
+                <span class="eyebrow">ELEVATION AHEAD</span>
+                <h3>High terrain checkpoints</h3>
+              </div>
+              <span class="eyebrow">TERRAIN ONLY</span>
+            </div>
+            <div id="elevation-summary"><p class="muted">Elevation samples will appear with your route.</p></div>
+            <p class="source-note">
+              Elevation data does not confirm named pass conditions, chain laws or road restrictions.
+            </p>
+          </section>
+
+          <div class="section-heading ahead-heading">
+            <div>
+              <span class="eyebrow">WEATHER AHEAD</span>
+              <h2>Checkpoints</h2>
+            </div>
+            <span class="eyebrow" id="route-weather-time">ROUTE FORECAST</span>
+          </div>
+          <div id="checkpoint-list" class="checkpoint-list"></div>
+          <section class="roads-panel panel">
+            <div class="alerts-heading">
+              <div>
+                <span class="eyebrow">OFFICIAL ROAD CONDITIONS</span>
+                <h3>Check the state DOT.</h3>
+              </div>
+              <span class="eyebrow">511 / DOT</span>
+            </div>
+            <div id="road-links" class="road-links">
+              <p class="muted">State road-condition links appear with your route.</p>
+            </div>
+            <p class="source-note">
+              Links open official state transportation resources where available. Conditions are not verified
+              inside this app.
+            </p>
+          </section>
+          <section class="truck-panel panel">
+            <div class="alerts-heading">
+              <div>
+                <span class="eyebrow">YOUR TRUCK</span>
+                <h3 id="truck-summary">Truck profile not set</h3>
+              </div>
+              <button class="text-button" id="edit-truck">EDIT PROFILE</button>
+            </div>
+            <p class="source-note">
+              Saved profile is for planning context only. This route is not validated for truck dimensions or
+              restrictions.
+            </p>
+          </section>
+          <p class="safety-note">
+            <strong>Drive smart.</strong> Forecasts are estimates, not verified road restrictions. Always follow
+            posted signs and official state DOT / 511 advisories. Google Maps may not account for truck height,
+            weight, length, or hazmat restrictions.
+          </p>
+        </section>
+
+        <section class="empty-state panel" id="empty-state">
+          <div class="empty-road">
+            <span>01</span>
+            <div class="road-line"></div>
+            <span>02</span>
+          </div>
+          <p class="eyebrow">BUILT FOR THE LONG HAUL</p>
+          <h2>The road doesn't<br />surprise you twice.</h2>
+          <p>
+            Get a look at the weather ahead before it gets to you. Plan the route, check the conditions, and keep
+            moving with confidence.
+          </p>
+        </section>
+      </main>
+      <footer>
+        <span>DUSTIN'S TRUCKING</span><span>BUILT FOR THE LONG HAUL <b>·</b> <span id="footer-year"></span></span>
+      </footer>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <dialog id="settings-dialog" class="settings-dialog">
+      <form method="dialog">
+        <div class="dialog-head">
+          <div>
+            <span class="eyebrow">PREFERENCES</span>
+            <h2>Road settings</h2>
+          </div>
+          <button class="icon-button" aria-label="Close">×</button>
+        </div>
+        <label class="setting-row"
+          ><span
+            ><strong>Wind warning threshold</strong
+            ><small>Flag sustained winds at or above this speed.</small></span
+          ><select id="wind-threshold">
+            <option value="20">20 mph</option>
+            <option value="25" selected>25 mph</option>
+            <option value="30">30 mph</option>
+            <option value="35">35 mph</option>
+          </select></label
+        ><label class="setting-row"
+          ><span><strong>Temperature units</strong><small>Choose how temperatures are displayed.</small></span
+          ><select id="temp-unit">
+            <option value="fahrenheit" selected>°F</option>
+            <option value="celsius">°C</option>
+          </select></label
+        ><label class="setting-row"
+          ><span><strong>Planning speed</strong><small>Average moving speed for checkpoint timing.</small></span
+          ><select id="planning-speed">
+            <option value="50">50 mph</option>
+            <option value="55" selected>55 mph</option>
+            <option value="60">60 mph</option>
+            <option value="65">65 mph</option>
+          </select></label
+        >
+        <div class="dialog-actions">
+          <button class="secondary-button" id="edit-truck-settings" type="button">TRUCK PROFILE</button
+          ><button class="primary-button" id="save-settings" value="save">SAVE SETTINGS <span>↗</span></button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="truck-dialog" class="settings-dialog">
+      <form method="dialog">
+        <div class="dialog-head">
+          <div>
+            <span class="eyebrow">TRUCK PROFILE</span>
+            <h2>Set up your rig.</h2>
+          </div>
+          <button class="icon-button" aria-label="Close">×</button>
+        </div>
+        <p class="dialog-help">
+          These details are saved on this device for reference. They are not sent to routing services and do not
+          make the route truck-safe.
+        </p>
+        <label class="truck-field"
+          >Truck / trailer length (ft)<input
+            id="truck-length"
+            type="number"
+            min="0"
+            max="120"
+            step="1"
+            placeholder="e.g. 70" /></label
+        ><label class="truck-field"
+          >Overall height (ft)<input
+            id="truck-height"
+            type="number"
+            min="0"
+            max="25"
+            step=".1"
+            placeholder="e.g. 13.5" /></label
+        ><label class="truck-field"
+          >Gross vehicle weight (lb)<input
+            id="truck-weight"
+            type="number"
+            min="0"
+            max="150000"
+            step="500"
+            placeholder="e.g. 80000" /></label
+        ><button class="primary-button" id="save-truck" value="save">SAVE TRUCK PROFILE <span>↗</span></button>
+      </form>
+    </dialog>
+    <script
+      src="./vendor/leaflet/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="./trip.js?v=1"></script>
+    <script src="./app.js?v=30"></script>
+    <script src="./atlas.js?v=1"></script>
+    <script src="./planner.js?v=1"></script>
+    <script src="./map-first.js?v=8"></script>
+    <script src="./road-ease.js?v=3"></script>
+    <script src="./road-focus.js?v=8"></script>
+    <script src="./theme.js?v=2"></script>
+    <script src="./road-decision.js?v=7"></script>
+    <script src="./traffic-sources.js?v=2"></script>
+    <script src="./experiments/copilot/loader.js?v=2"></script>
+    <script src="./dashboard.js?v=1"></script>
+  </body>
 </html>

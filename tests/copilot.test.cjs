@@ -8,3 +8,11 @@ test('model output cannot become arbitrary code, selectors, URLs or road facts',
  assert.equal(validate(' parking '),'parking');
  for(const text of ['constructor','__proto__','toString','light\ndark','{"command":"parking"}','<script>alert(1)</script>','I-84 is clear','https://example.com','parking near Boise'])assert.equal(validate(text),'unknown');
 });
+test('additional local commands do not require model download or accept negations',()=>{
+ assert.equal(exact('read trip briefing'),'briefing');
+ assert.equal(exact('show fuel stations'),'fuel');
+ assert.equal(exact('open saved trips'),'saved');
+ assert.equal(exact('check here'),'check');
+ assert.equal(exact('do not check here'),'unknown');
+ assert.equal(exact('constructor'),'unknown');
+});

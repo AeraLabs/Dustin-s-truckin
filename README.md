@@ -1,103 +1,40 @@
-# Dustin's Trucking
+# Dustin’s Trucking
 
-A personal, mobile-first route weather companion for Dustin.
+A static, map-first trip planner for U.S. long-haul drivers. [Open the app](https://aeralabs.github.io/Dustin-s-truckin/). Plan while parked. The public routing services return **car routes**. Always check official restrictions, signs and dispatch guidance for your truck.
 
-## Run locally
-Serve over HTTPS or localhost (location and service workers require a secure context). For local testing: `python3 -m http.server 8000`, then open `http://localhost:8000`.
+## First trip
 
-## Features
-- Dark, responsive mobile dashboard with larger touch targets and safe-area spacing.
-- Origin / destination search, route map, distance and a planning-time estimate based on the configurable average speed.
-- Open-Meteo weather checkpoints with up to 16 days of hourly forecast data.
-- National Weather Service active alerts queried at sampled route points (U.S. only).
-- Elevation samples to identify high terrain along sampled route points.
-- State-by-state weather summaries and state DOT / 511 links for identified states along the route.
-- Route segments are color-coded from forecast-derived weather risk (lower risk / caution / high risk); colors are not official pavement-condition reports.
-- Requests up to three route alternatives when the public routing service returns them.
-- Saved trips, wind threshold, temperature units, planning speed, truck profile, share, refresh, and optional screen wake lock. Preferences are stored locally on the device.
-- Installable PWA shell and basic offline caching.
+- Search for a city and state, ZIP, address, coordinates or interstate number such as **I-84**. Interstate search highlights mapped segments and starts near the current view. Tap a highlighted segment to check that point. The first phone view is southern Idaho. Desktop opens to the contiguous U.S. Subsequent visits restore the map position.
+- Tap the map or use **Check here**. The marker identifies the point actually checked. A highway snap can move the point by up to 5 km. Zoom in for street detail. The national basemap and fallback highway centerlines are approximate.
+- Use **Stops**, **Parking**, **Rest**, **Weigh** or **Fuel** to explore near the map center. Expand the list to see the closest 25 results and the source for each listing. The distances are straight-line estimates. The route icon sets the destination to the mapped coordinates. Tap the active filter again to clear it.
+- **Plan trip** accepts typed endpoints, GPS or a selected location. Leave departure blank for now. Arrival and checkpoint times use your device time zone, the average moving speed in Settings, and no breaks. **Estimate fuel cost** uses your own MPG and price per gallon. It excludes idling, detours and other trip costs.
+- Compare returned alternatives, preview a route and explicitly check its weather. Route colors use the more serious available endpoint forecast per section. Green means lower forecast risk, amber means caution, red means high risk and gray means unavailable. These are estimates. The app cannot verify pavement, clearance, axle, weight, length or hazmat restrictions. Google Maps and shared links receive endpoints and can calculate a different route.
+- **Map tools** includes the state selector, optional local road weather overlay at zoom 11+, larger controls and a U.S. view. **511 reports** opens an official source directory for all 50 states.
+- Use **Save trip** to retain up to eight dated trip snapshots. **Saved trips** opens the list. Select a snapshot to see the route, historical checkpoint forecasts, distance, duration and alert-count summary. Open the planner again to refresh online. Older snapshots may only contain endpoints.
+- Settings includes appearance, truck dimensions for reference, speed, wind threshold, temperature units and the [optional phone Copilot](experiments/copilot/README.md). Try **read trip briefing**, **show fuel**, **check here** or **open saved trips** without downloading a model. Browser speech input is opt-in and may be processed online. The model cannot supply road facts.
 
-## Services and safety limits
-- Open-Meteo provides forecasts, geocoding and elevation. Review its current terms and usage limits.
-- NWS alerts are queried for sampled points only; this may miss alerts elsewhere in an alert polygon or between samples.
-- OSRM public demo routing is not a production service. OpenStreetMap community tiles have usage policies.
-- The route is an ordinary car-driving route, not a truck route. Google Maps handoff is not height, weight, length, axle or hazmat validated.
-- Elevation samples identify terrain only; they do not identify named mountain passes, chain-control status or road closures.
-- Direct state 511 event integrations are available for Alaska, Arizona, Georgia, Idaho, Louisiana, Nevada and Wisconsin. These official feeds return crashes/incidents, roadwork and closures where published; each state requires its own developer key. Keys are stored in browser local storage and are not sent to this repository.
-- Other state DOT / 511 links remain official shortcuts, not live road-condition integrations in this build. A national third-party normalizer exists, but it requires a separate provider key and commercial terms; it is not silently enabled.
-- Forecasts are limited to the service's returned 16-day window. Trips arriving beyond it show forecast data as unavailable rather than extrapolating.
-- Weather risk levels are heuristic indicators, not safety determinations. Check official DOT / 511 advisories, posted signs and dispatch guidance.
+## What works offline
 
-## Deployment
-Static HTTPS hosting such as GitHub Pages. Enable repository Pages with GitHub Actions as the deployment source. Do not commit API secrets or private driver information.
+Let the first HTTPS load complete so the service worker can install. The app caches its own code, Leaflet, the US reference atlas, 32,333 Census place records, and the federal parking inventory. It also retains up to 25 recent point forecasts. Up to 600 recently retrieved facility listings are available for 30 days on this device. Commercial truck stops and fuel require a successful online lookup before they can appear offline. A Google Maps search link provides an alternative when the directory is unavailable online. Saved routes use simplified geometry. Browser storage can be cleared or evicted. Do not rely on it for navigation.
 
+Street tiles, new routes, address search beyond the atlas, and fresh conditions require a connection. No external tile areas are downloaded for offline use. The network badge describes browser connectivity only. Stored point and trip data can be outdated. Full 511 events are excluded from saved trips.
 
-### Interactive map coverage
-- The map is the primary screen, edge-to-edge and near full-screen on phones, with a larger desktop viewport. Route planning is optional; drivers can explore roads without entering a trip.
-- At zoom level 11 and closer, the app may overlay selected nearby roads with colors derived from weather samples (lower weather risk / caution / high weather risk), when public road geometry is available. Wider views stay fast by showing the standard road-map tiles and available NWS / 511 markers without requesting state-sized road geometry. These are weather estimates, not observed pavement conditions or verified traffic speeds. Tap a road to inspect point weather, NWS alerts and available state 511 incident data.
-- The road map uses CARTO's OpenStreetMap-based raster tiles. Selecting a state zooms to its boundary immediately; roads render progressively as map tiles arrive, and additional local streets appear as the driver zooms in. This avoids downloading and drawing an entire state's road geometry from Overpass before the map becomes usable. Tile detail and coverage depend on the underlying OpenStreetMap data and zoom level.
-- Statewide weather sampling uses up to 25 in-state points from Open-Meteo. Weather sample markers show forecast-derived risk; they are not pavement sensing or live traffic speeds.
-- Statewide active National Weather Service alerts are queried by state and their available alert polygons are drawn over the map. Clicking a road also checks point-specific NWS alerts and current weather.
-- When a supported 511 feed is configured, geolocated crashes, closures, work zones and other reported events are plotted as map markers and listed in the state panel.
-- Live traffic incidents, crashes, work zones and closures are only returned by direct 511 integrations for Alaska, Arizona, Georgia, Idaho, Louisiana, Nevada and Wisconsin when the user supplies that state's developer key. Other states show the official 511/DOT shortcut but do not yet have a direct event feed. OpenStreetMap road geometry is never represented as live traffic data.
+## Data, coverage and costs
 
-## Map-first cockpit (November 2026)
-- The map remains on screen with top navigation for Places, Trips, Weather and official 511 sources. Trip details now open in a collapsible map drawer instead of requiring a full-page scroll.
-- The bottom map search accepts cities or place names and offers a Route here handoff to the existing trip planner. Location search uses Photon with existing geocoder fallback.
-- Truck stops, truck parking, fuel, rest areas and weigh station filters show available OpenStreetMap community POIs from bounded Overpass requests when zoomed into a local area. These are directory entries, **not verified truck access, parking-space availability, diesel price, shower ratings, or discounts**. Data can be incomplete or temporarily unavailable.
-- Map route alternatives still come from the public OSRM **car** routing service. They are **not height, weight, bridge, hazmat, or truck-entrance verified** and must not be used as truck-safe turn-by-turn navigation.
-- Traffic cameras, shared driver reports, verified fuel prices, real-time truck parking counts, and truck-safe commercial navigation are **not integrated**. Their presence in a reference screenshot should not be interpreted as available functionality in Dustin's app.
-- The new `map-first.css` and `map-first.js` complement the existing static GitHub Pages implementation. If you update either asset, bump its query version in `index.html` and the offline cache in `sw.js`.
+No subscription, backend, developer key or paid AI is required for the standard personal-use path. Shared services have rate limits, outages and terms. Review licensing and provision suitable services before commercial use or scaling.
 
-## Roadside usability (November 2026)
-- **Check here** inspects the map center with available forecast, NWS and optionally configured 511 data. It does not establish verified pavement conditions or truck restrictions.
-- **Last trip** pre-fills the latest saved trip. It does not reroute automatically; check the weather again before departure.
-- **Large controls** are enabled by default, with larger tap targets, higher legibility and a saved on/off preference.
-- **Compact trip summary** keeps basic risk, distance and ETA estimates visible on the map with a Compare routes shortcut.
-- **Optional pre-trip audio briefing** reads an existing route-weather summary in browsers with speech synthesis. Playback is manually started and is not hands-free navigation.
-- **Dismissible panels** clear the map after inspecting state and local road data.
-- Prepare and review a route while safely parked; the app is not meant to be interacted with while a vehicle is moving. Weather and alerts can be stale, partial or unavailable.
-- road-ease.js and road-ease.css extend the existing app; bump versioned assets in index.html and sw.js after future changes.
+- The bundled overview uses the [2024 Census TIGER/Line primary roads](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.2024.html), [generalized state boundaries](https://www.census.gov/geographies/mapping-files/2024/geo/carto-boundary-file.html), Gazetteer and population estimates, and [Natural Earth](https://www.naturalearthdata.com/) land, rivers, lakes and secondary roads. These simplified lines are unsuitable for turn-by-turn directions. The directory uses place reference points, which can differ from downtown or a truck entrance.
+- Detailed streets, nearby facilities, and local road geometry use [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [tile usage policy](https://operations.osmfoundation.org/policies/tiles/), Photon and Overpass. [OSRM](https://project-osrm.org/) and the public routed-car service may return one or multiple options. Directory listings do not establish operating hours, commercial access, live parking availability, weigh status or diesel price.
+- The [FHWA/BTS 2019 survey](https://doi.org/10.21949/1530146) supplies 1,915 dated public parking locations, including some rest areas and weigh stations. It is stored separately from commercial facilities.
+- [Open-Meteo](https://open-meteo.com/) supplies weather, elevation and additional geocoding. Review the [free noncommercial tier limits](https://open-meteo.com/en/pricing). The planner interpolates up to 19 checkpoints by cumulative road distance. Forecasts use UTC timestamps and the selected departure, limited to the provider’s returned window of up to 16 days. [NWS](https://www.weather.gov/documentation/services-web-api) active alerts are sampled at up to seven positions including both ends. Alerts between samples, states traversed briefly and high terrain between checkpoints can be missed.
+- GitHub Actions refreshes available public [USDOT WZDx](https://data.transportation.gov/resource/69qe-yiui.json) snapshots on deployment and on a twice-hourly schedule. Schedules may lag. The trip panel checks report geometry within approximately half a mile of the route, across sampled states. Nearby reports can refer to another road or direction. No report does not imply a clear road. Stale snapshots or old/unknown feed timestamps never trigger a current full-closure flag. This is partial work-zone coverage. The app has no national live traffic-speed or closure feed.
+- Optional direct 511 integrations for Alaska, Arizona, Georgia, Idaho, Louisiana, Nevada and Wisconsin require individual state developer keys. The browser stores those keys locally and sends them to their respective providers. Keep keys and private driver information out of Git. Online lookups send the relevant query or coordinates to the public providers. GPS is requested only through location controls.
 
-## Simplified road-tap experience (November 2026)
-- Default map controls are reduced to search, Saved Trip, More and the locate button. States, location filters, route planner, weather controls and optional map overlays are still available inside More.
-- Tap an area of the map to open a compact card. Weather (Open-Meteo), active NWS alerts and supported official state 511 event checks resolve independently, so one slow feed does not hold up the others. The display is **nearby point weather**, not a sensor reading from that road surface.
-- Clickable OSM road geometry with its mapped name can be loaded as an **optional** weather-colored overlay from More when zoomed in. This is a weather heuristic and may fail when the Overpass service is busy. Map taps still work with the overlay disabled.
-- A map location at a broad zoom is not a particular roadway; zoom closer and inspect more precisely. No tap proves a road is passable, free of closures, or safe for truck height, axle, weight or hazmat.
-- Route alternatives (when returned by public car routing) can be displayed in the Trips drawer and previewed on the map without a new weather request. A separate explicit action checks weather for the alternative; this does not validate commercial-truck restrictions.
-- The app remembers its last map center and zoom on the device.
-- Saving a trip now stores an approximate downsampled route line, distance, estimated time, last checked date, weather-risk summary and sampled NWS alert-count summary in localStorage. Saved Trip can display these **without network access**. Older saved trips have endpoints only and cannot show a historical route.
-- A saved trip panel always identifies itself as **CACHED — NOT LIVE** and warns that prior conditions and road events may be outdated. Cached snapshots never mean a road is clear. Cached data does **not** include a full 511 event set.
-- Tap checks retain a bounded local cache of recent weather points for offline review. Browser storage clearing removes those snapshots. The core PWA shell is cached, but an offline background map is not guaranteed: external map tiles and Leaflet libraries are subject to browser caching and provider policies. There is no map-area predownload.
-- The map and lookup interface is intended for pre-trip planning and safely parked checks, not operating the app while moving.
+## Development and checks
 
-### Appearance and startup improvements
+Serve this directory with `python3 -m http.server 8000` and visit [localhost](http://localhost:8000). Production uses the existing GitHub Pages deployment workflow. No frontend build step is required.
 
-- Header Light/Dark button; Settings → Appearance also offers the device theme. The choice persists locally and applies before first paint.
-- Direct Plan trip, Saved trip, and More controls, readable phone layouts, and search status shown next to search.
-- Fixed the missing map-dock ID that prevented road-focus and road-ease controls from initializing.
-- Versioned app files and the bundled Leaflet 1.9.4 library load from the service-worker cache on repeat visits. Leaflet's original BSD license is in `vendor/leaflet/LICENSE`. Map tiles still require a connection unless the browser already has them cached; this is not an offline map download feature.
-- Restores the map view before requesting tiles, uses fewer offscreen tiles, shares concurrent JSON lookups, caches place searches for five minutes, and cancels superseded point weather/alert requests. Weather and alerts are never served from the place cache.
-
-Validation: `node --test tests/performance.test.cjs` covers shared requests, cancellation, cache freshness boundaries, failed requests, cached startup, and matching asset versions. Browser checks covered desktop and a 390 × 844 phone frame, light/dark switching and persistence, trip planner, settings, and point-condition feedback. NWS responded in the test environment; the forecast endpoint returned an upstream timeout, so successful live forecast retrieval was not verified there.
-
-When changing a cached application asset, update its URL version in `index.html` and `sw.js`, and bump the service-worker cache name. The next visit installs the new cache; an already-open tab may need reopening to use the new app files.
-
-## Road decisions and source coverage
-
-- One-tap Truck stops, Truck parking, Rest areas / stops, Weigh stations, Fuel and 511 reports. Selecting a category fits its results into view; panning refreshes without snapping back. Requests cancel on category changes; duplicate requests and short-lived results are cached.
-- Fixed the old provider race that could accept empty US results from a Switzerland-only Overpass server. Queries now use a North America provider and a global fallback in sequence with timeouts. Community facility listings can still be incomplete or unavailable.
-- A bundled 1,915-location FHWA/BTS public parking inventory provides immediate fallback for public parking, rest areas and weigh stations. **This is a 2019 survey, not live availability or a current operating-status directory.** It is never mislabeled as commercial truck stops. Commercial truck stops and fuel still require a successful OSM lookup. Source: https://doi.org/10.21949/1530146 ; refresh with `python3 scripts/refresh-parking.py`. Federal data is public domain; source metadata is retained in the JSON.
-- A tap immediately marks the selected point and independently requests a nearby mapped road segment. Available geometry is highlighted; failed geometry lookups remain explicitly labeled as point selections. Nearby report footprints are approximate and may refer to a different road or direction.
-- Other routes exposes OSRM alternatives as soon as route geometry arrives. Ranking is geographic proximity to the selected point and estimated distance/time. It does **not** calculate closure-aware detours or validate commercial-truck restrictions.
-- The 511 panel contains official sources for all 50 states. `data/state-sources.json` is a directory, **not a claim of 50-state live API integration**.
-- `scripts/refresh-road-data.py` downloads available public WZDx feeds from the [USDOT registry](https://data.transportation.gov/resource/69qe-yiui.json), writes bounded per-state report snapshots, and records individual feed successes/failures and timestamps. Initial retrieval succeeded for 22 feeds covering 23 states, some with regional rather than statewide coverage. The GitHub Pages workflow runs after the built-in branch publisher to avoid stale-data deployment races and refreshes every 30 minutes (GitHub scheduling can be delayed). Failed or missing feeds remain explicitly unavailable.
-- WZDx covers work zones, not all crashes, closures, traffic speeds or pavement conditions. Existing supported native 511 APIs still require their developer keys. Snapshot reports older than 45 minutes or with old/unknown source timestamps do not become current full-closure flags. Ended and future work zones are filtered out.
-- Validate with `node --test tests/*.test.cjs`. Tests cover request sharing/cancellation, cache boundaries, asset versions, segment distance, route ranking, 50-state directory integrity, snapshot freshness, unavailable feeds and public inventory classification.
-
-### Forgiving road selection
-
-- Tapping a mapped road highlights its segment with a wide colored stroke and white outline. Direct road taps take precedence over highway snapping.
-- Off-road taps search the nearest motorway, trunk road or primary highway (not a nearby trail or ramp). The search scales with zoom, from 800 m up to 5 km; zoom below level 8 asks the user to move closer. No match means an explicitly labeled point selection.
-- The marker moves onto the matched segment. The card identifies a highway snap and its distance from the tap; weather, NWS and nearby report lookups use the matched location. Late responses from an earlier tap cannot replace a newer selection.
-- Road geometry can reuse local cached data; an uncached lookup still depends on the map provider. Highlighting identifies the selected road, not verified truck suitability. The conditions card keeps detailed reports in an expandable section so the highlighted road remains visible.
+- Run `node --test tests/*.test.cjs` for application, data and cache checks.
+- Optional browser test with Python Playwright and Chromium installed, run `python3 tests/browser-smoke.py`. Set `CHROMIUM_PATH` to use an existing Chromium binary. This test simulates a driving route and upstream outages, then reloads offline at three screen widths.
+- To rebuild the reference map, install pyshp and shapely as specified in `scripts/build-atlas.py` and run it from this checkout. Use `scripts/refresh-parking.py` for the federal directory. The deployment workflow runs `scripts/refresh-road-data.py` for work zones.
+- When changing an app asset, bump its query version in both `index.html` and `sw.js`, and increment the service worker cache name. Update the cache for offline dataset changes as well. After an update, an existing installed tab may need closing and reopening.

@@ -4,7 +4,7 @@ const vm=require('node:vm');
 const fs=require('node:fs');
 function requests(fetch){
  const source=fs.readFileSync('app.js','utf8');
- const start=source.indexOf('const pendingJson=');
+ const start=source.indexOf('const pendingJson');
  const end=source.indexOf('\nfunction normalizePlace',start);
  const context=vm.createContext({fetch,AbortController,DOMException,setTimeout,clearTimeout});
  vm.runInContext(source.slice(start,end),context);
